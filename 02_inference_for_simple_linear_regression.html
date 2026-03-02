@@ -2,12 +2,12 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.3.450">
+<meta name="generator" content="quarto-1.8.25">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>The R Companion to STATS2 - 2&nbsp; Inference for Simple Linear Regression</title>
+<title>2&nbsp; Inference for Simple Linear Regression – The R Companion to STATS2</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -21,6 +21,7 @@ ul.task-list li input[type="checkbox"] {
   vertical-align: middle;
 }
 /* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
 pre > code.sourceCode { white-space: pre; position: relative; }
 pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
 pre > code.sourceCode > span:empty { height: 1.2em; }
@@ -58,6 +59,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 div.csl-bib-body { }
 div.csl-entry {
   clear: both;
+  margin-bottom: 0em;
 }
 .hanging-indent div.csl-entry {
   margin-left:2em;
@@ -86,22 +88,30 @@ div.csl-indent {
 <link href="./03_multiple_regression.html" rel="next">
 <link href="./01_simple_linear_regression.html" rel="prev">
 <link href="./favicon.png" rel="icon" type="image/png">
-<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-4a4fedcb9b7d797d7066f76c35a7f9de.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
   "collapse-after": 3,
   "panel-placement": "start",
   "type": "textbox",
-  "limit": 20,
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
   "language": {
     "search-no-results-text": "No results",
     "search-matching-documents-text": "matching documents",
@@ -110,33 +120,60 @@ div.csl-indent {
     "search-more-match-text": "more match in this document",
     "search-more-matches-text": "more matches in this document",
     "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
     "search-detached-cancel-button-title": "Cancel",
     "search-submit-button-title": "Submit",
     "search-label": "Search"
   }
 }</script>
-
 <link href="site_libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
 <script src="site_libs/pagedtable-1.1/js/pagedtable.js"></script>
 
-  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
-<body class="nav-sidebar floating">
+<body class="nav-sidebar floating quarto-light">
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
   <nav class="quarto-secondary-nav">
     <div class="container-fluid d-flex">
-      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar,#quarto-sidebar-glass" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-      <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_simple_linear_regression.html">Unit A: Linear Regression</a></li><li class="breadcrumb-item"><a href="./02_inference_for_simple_linear_regression.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Inference for Simple Linear Regression</span></a></li></ol></nav>
-      <a class="flex-grow-1" role="button" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar,#quarto-sidebar-glass" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
-      </a>
-      <button type="button" class="btn quarto-search-button" aria-label="" onclick="window.quartoOpenSearch();">
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_simple_linear_regression.html">Unit A: Linear Regression</a></li><li class="breadcrumb-item"><a href="./02_inference_for_simple_linear_regression.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Inference for Simple Linear Regression</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
         <i class="bi bi-search"></i>
       </button>
     </div>
@@ -145,10 +182,11 @@ div.csl-indent {
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal sidebar-navigation floating overflow-auto">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
     <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
       <a href="./index.html" class="sidebar-logo-link">
-      <img src="./STAT2_logo_small.png" alt="" class="sidebar-logo py-0 d-lg-inline d-none">
+      <img src="./STAT2_logo_small.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./STAT2_logo_small.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
       </a>
     <div class="sidebar-title mb-0 py-0">
       <a href="./">The R Companion to STATS2</a> 
@@ -169,9 +207,9 @@ div.csl-indent {
 </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-expanded="true">
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
  <span class="menu-text">Unit A: Linear Regression</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-expanded="true" aria-label="Toggle section">
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
       </div>
@@ -204,9 +242,9 @@ div.csl-indent {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-expanded="true">
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
  <span class="menu-text">Unit B: Analysis of Variance</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-expanded="true" aria-label="Toggle section">
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
       </div>
@@ -239,9 +277,9 @@ div.csl-indent {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-expanded="true">
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
  <span class="menu-text">Unit C: Logistic Regression</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-expanded="true" aria-label="Toggle section">
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
       </div>
@@ -275,7 +313,7 @@ div.csl-indent {
     </ul>
     </div>
 </nav>
-<div id="quarto-sidebar-glass" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar,#quarto-sidebar-glass"></div>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
         <nav id="TOC" role="doc-toc" class="toc-active">
@@ -304,7 +342,7 @@ div.csl-indent {
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
-<header id="title-block-header" class="quarto-title-block default">
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_simple_linear_regression.html">Unit A: Linear Regression</a></li><li class="breadcrumb-item"><a href="./02_inference_for_simple_linear_regression.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Inference for Simple Linear Regression</span></a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Inference for Simple Linear Regression</span></h1>
 </div>
@@ -319,7 +357,9 @@ div.csl-indent {
   </div>
   
 
+
 </header>
+
 
 <p>Chapter 2 uses the same simple linear regression model from Chapter 1 (the mode that uses mileage to explain the price of a used Honda Accord) as example to explain the logic of inferences based on Null Hypothesis Significance Tests (NHST) and the resulting <em>p-values</em>.</p>
 <p>Luckily for us, we don’t have to learn many new tricks to execute the same hypothesis tests reported in Chapter 2, because the content of these tests were already present in the summaries we learned how to create in the previous chapter! However, we’ll reproduce those tables here, and point out where you can find the relevant statistics seen in Chapter 2 in the output seen from R.</p>
@@ -329,10 +369,10 @@ div.csl-indent {
 <h3 data-number="2.1.1" class="anchored" data-anchor-id="a-t-test-for-the-slope-coefficient"><span class="header-section-number">2.1.1</span> A t-test for the slope coefficient</h3>
 <p>Chapter 2.1 demonstrates that the t-statistic for the slope coefficient can be found by dividing the slope coefficient’s value by it’s estimated standard error. In this example, the t-statistic for the Mileage slope was shown to be -8.5. We can find the same standard error and t-statistic in the regression table produced by calling the <code>summary()</code> function on the fitted model object:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(Stat2Data)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(Stat2Data)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"AccordPrice"</span>)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>price_mileage_model <span class="ot">&lt;-</span> <span class="fu">lm</span>(Price <span class="sc">~</span> Mileage, <span class="at">data =</span> AccordPrice)</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(price_mileage_model)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(price_mileage_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
 Call:
@@ -366,8 +406,8 @@ F-statistic: 72.25 on 1 and 28 DF,  p-value: 3.055e-09</code></pre>
 \]</span></p>
 <p>where <span class="math inline">\(t^*\)</span> is the value of the 97.5<sup>th</sup> percentile of the <span class="math inline">\(t_{n-2}\)</span> distribution. <span class="math inline">\(\beta_1\)</span> and <span class="math inline">\(SE_{\beta_1}\)</span> are easily found in the regression table, but finding the value of <span class="math inline">\(t^*\)</span> will require one more computation. We can find this “critical value” by using the <code>qt()</code> function:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>crit_t <span class="ot">&lt;-</span> <span class="fu">qt</span>(<span class="at">p =</span> .<span class="dv">975</span>, <span class="at">df=</span><span class="dv">30-2</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>crit_t</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>crit_t <span class="ot">&lt;-</span> <span class="fu">qt</span>(<span class="at">p =</span> .<span class="dv">975</span>, <span class="at">df=</span><span class="dv">30-2</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>crit_t</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 2.048407</code></pre>
 </div>
@@ -375,13 +415,13 @@ F-statistic: 72.25 on 1 and 28 DF,  p-value: 3.055e-09</code></pre>
 <p>The <code>p</code> argument reflects the fact that we’re interested in the 97.5<sup>th</sup> percentile (expressed as the proportion .975, instead of a percentage). And, we need to supply the appropriate degrees of freedom for this t-distribution, which in this case is 28 (30 cars gives us 30 degrees to freedom to begin with, minus two for the intercept and slope coefficients estimated while fitting the model).</p>
 <p>Now, we have the “ingredients” for our confidence interval formula:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>beta_1 <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fl">0.1198</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>beta_1 <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fl">0.1198</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>crit_t <span class="ot">&lt;-</span> <span class="fu">qt</span>(<span class="at">p =</span> .<span class="dv">975</span>, <span class="at">df=</span><span class="dv">30-2</span>)</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>SE_beta <span class="ot">&lt;-</span> <span class="fl">0.0141</span></span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>lower <span class="ot">&lt;-</span> beta_1 <span class="sc">+-</span> crit_t <span class="sc">*</span> SE_beta</span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>upper <span class="ot">&lt;-</span> beta_1 <span class="sc">+</span> crit_t <span class="sc">*</span> SE_beta</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="st">"Lower"</span> <span class="ot">=</span> lower, <span class="st">"Upper"</span> <span class="ot">=</span> upper)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="st">"Lower"</span> <span class="ot">=</span> lower, <span class="st">"Upper"</span> <span class="ot">=</span> upper)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>      Lower       Upper 
 -0.14868254 -0.09091746 </code></pre>
@@ -389,8 +429,8 @@ F-statistic: 72.25 on 1 and 28 DF,  p-value: 3.055e-09</code></pre>
 </div>
 <p>Luckily, we don’t <strong>have</strong> to take the time and effort to implement this formula manually; there are several high-level ways to perform this computation more quickly (and with less rounding error!). The <code>confint()</code> function is one such method:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>price_mileage_model <span class="ot">&lt;-</span> <span class="fu">lm</span>(Price <span class="sc">~</span> Mileage, <span class="at">data =</span> AccordPrice)</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(price_mileage_model)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>price_mileage_model <span class="ot">&lt;-</span> <span class="fu">lm</span>(Price <span class="sc">~</span> Mileage, <span class="at">data =</span> AccordPrice)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(price_mileage_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                 2.5 %      97.5 %
 (Intercept) 18.8577657 22.76146004
@@ -399,8 +439,8 @@ Mileage     -0.1486848 -0.09093915</code></pre>
 </div>
 <p>The default setting for the <code>confint()</code> function is to produce a 95% confidence interval, but you can customize the confidence level by providing a different proportion as the <code>level</code> argument:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>price_mileage_model <span class="ot">&lt;-</span> <span class="fu">lm</span>(Price <span class="sc">~</span> Mileage, <span class="at">data =</span> AccordPrice)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(price_mileage_model, <span class="at">level =</span> .<span class="dv">99</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>price_mileage_model <span class="ot">&lt;-</span> <span class="fu">lm</span>(Price <span class="sc">~</span> Mileage, <span class="at">data =</span> AccordPrice)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(price_mileage_model, <span class="at">level =</span> .<span class="dv">99</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                 0.5 %      99.5 %
 (Intercept) 18.1766079 23.44261776
@@ -409,12 +449,11 @@ Mileage     -0.1587608 -0.08086308</code></pre>
 </div>
 <p>As useful as the <code>confint()</code> function is, it’s often a bit awkward to have your regression table separated from the confidence interval for your coefficient. A useful function that can produce the regression table <em>including</em> the confidence interval boundaries is the <code>tidy</code> function from the <a href="https://broom.tidymodels.org/index.html">broom package</a> <span class="citation" data-cites="broom_package">(<a href="references.html#ref-broom_package" role="doc-biblioref">Robinson, Hayes, and Couch 2022</a>)</span></p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(broom)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(broom)</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>price_mileage_model <span class="ot">&lt;-</span> <span class="fu">lm</span>(Price <span class="sc">~</span> Mileage, <span class="at">data =</span> AccordPrice)</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(price_mileage_model, <span class="at">conf.int =</span> <span class="cn">TRUE</span>, <span class="at">conf.level =</span> .<span class="dv">99</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(price_mileage_model, <span class="at">conf.int =</span> <span class="cn">TRUE</span>, <span class="at">conf.level =</span> .<span class="dv">99</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
 {"columns":[{"label":["term"],"name":[1],"type":["chr"],"align":["left"]},{"label":["estimate"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["std.error"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["statistic"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["p.value"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["conf.low"],"name":[6],"type":["dbl"],"align":["right"]},{"label":["conf.high"],"name":[7],"type":["dbl"],"align":["right"]}],"data":[{"1":"(Intercept)","2":"20.8096129","3":"0.95286096","4":"21.839086","5":"3.988532e-19","6":"18.1766079","7":"23.44261776"},{"1":"Mileage","2":"-0.1198119","3":"0.01409525","4":"-8.500167","5":"3.055011e-09","6":"-0.1587608","7":"-0.08086308"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
@@ -423,7 +462,7 @@ Mileage     -0.1587608 -0.08086308</code></pre>
 </div>
 </div>
 <p>This regression table has all the same information as the one produced by the <code>summary()</code>, just with slightly different names:</p>
-<table class="table">
+<table class="caption-top table">
 <caption>Correspondence between columns in the <code>summary()</code> regression table and the <code>broom::tidy()</code> regression table</caption>
 <thead>
 <tr class="header">
@@ -470,7 +509,7 @@ Mileage     -0.1587608 -0.08086308</code></pre>
 <p>However, there is one discrepancy between the output shown in the textbook, and R’s <code>anova()</code> function: R does not display an “SS Total” row in it’s ANOVA table. This is a minor loss, since the “SS Total” is of course, based on the sum of all the previous rows.</p>
 <p>However, if you <em>do</em> need that row for some particular reason, it is easily reproduced with a little help from <code>dplyr</code>:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>price_mileage_model <span class="ot">&lt;-</span> <span class="fu">lm</span>(Price <span class="sc">~</span> Mileage, <span class="at">data =</span> AccordPrice)</span>
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>original_table <span class="ot">&lt;-</span> <span class="fu">as_tibble</span>(<span class="fu">anova</span>(price_mileage_model), <span class="at">rownames =</span> <span class="st">"Term"</span>)</span>
@@ -482,9 +521,8 @@ Mileage     -0.1587608 -0.08086308</code></pre>
 <span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="st">`</span><span class="at">Mean Sq</span><span class="st">`</span> <span class="ot">=</span> <span class="st">`</span><span class="at">Sum Sq</span><span class="st">`</span><span class="sc">/</span>Df)</span>
 <span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>full_table <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(original_table, total_row)</span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>full_table</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>full_table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
 {"columns":[{"label":["Term"],"name":[1],"type":["chr"],"align":["left"]},{"label":["Df"],"name":[2],"type":["int"],"align":["right"]},{"label":["Sum Sq"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["Mean Sq"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["F value"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["Pr(>F)"],"name":[6],"type":["dbl"],"align":["right"]}],"data":[{"1":"Mileage","2":"1","3":"687.6644","4":"687.664433","5":"72.25284","6":"3.055011e-09"},{"1":"Residuals","2":"28","3":"266.4892","4":"9.517473","5":"NA","6":"NA"},{"1":"Total","2":"29","3":"954.1537","4":"32.901851","5":"NA","6":"NA"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
@@ -499,7 +537,7 @@ Mileage     -0.1587608 -0.08086308</code></pre>
 <h3 data-number="2.3.1" class="anchored" data-anchor-id="the-coefficient-of-determination-r2"><span class="header-section-number">2.3.1</span> The Coefficient of Determination <span class="math inline">\(R^2\)</span></h3>
 <p>Once again, we don’t need to learn how to do any new computations to find the <span class="math inline">\(R^2\)</span> value of a linear model: it’s already shown in the output from R’s <code>summary()</code> command:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(price_mileage_model)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(price_mileage_model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre><code>
 Call:
@@ -513,7 +551,6 @@ Coefficients:
             Estimate Std. Error t value Pr(&gt;|t|)    
 (Intercept)  20.8096     0.9529   21.84  &lt; 2e-16 ***
 Mileage      -0.1198     0.0141   -8.50 3.06e-09 ***
-
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
@@ -528,10 +565,9 @@ F-statistic: 72.25 on 1 and 28 DF,  p-value: 3.055e-09
 <h3 data-number="2.3.2" class="anchored" data-anchor-id="the-correlation-coefficient"><span class="header-section-number">2.3.2</span> The Correlation Coefficient</h3>
 <p>The correlation coefficient between two variables can be computed using R’s <code>cor()</code> function, supplying <em>either</em> the outcome explanatory variable as the <code>x</code> argument, and the remaining argument as the <code>y</code> argument. Here, we use <code>cor()</code> as a summary function inside of dplyr’s <code>summarize()</code> function:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>AccordPrice <span class="sc">|&gt;</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">r =</span> <span class="fu">cor</span>(<span class="at">x =</span> Mileage, <span class="at">y =</span> Price))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>AccordPrice <span class="sc">|&gt;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">r =</span> <span class="fu">cor</span>(<span class="at">x =</span> Mileage, <span class="at">y =</span> Price))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
 {"columns":[{"label":["r"],"name":[1],"type":["dbl"],"align":["right"]}],"data":[{"1":"-0.8489441"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
@@ -541,7 +577,7 @@ F-statistic: 72.25 on 1 and 28 DF,  p-value: 3.055e-09
 </div>
 <p>To perform a t-test on the correlation coefficient, you can use the <code>cor.test()</code> function. The syntax for using the <code>cor.test()</code> closely resembles the syntax for the <code>lm()</code> function, using a formula and a data argument. However, since the correlation coefficient is symmetric (and neither variable is considered the ‘outcome’ or ‘explanatory’ variable), both variables go on the <strong>right</strong> hand side of the tilde, separated by a <code>+</code>.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(<span class="at">formula =</span> <span class="sc">~</span> Mileage <span class="sc">+</span> Price, <span class="at">data=</span>AccordPrice)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(<span class="at">formula =</span> <span class="sc">~</span> Mileage <span class="sc">+</span> Price, <span class="at">data=</span>AccordPrice)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Pearson's product-moment correlation
@@ -568,13 +604,12 @@ sample estimates:
 <p>The formulas given for these intervals are similar to that for the confidence interval around the value of the slope coefficient, only with a more complex standard error estimator. There are several ways to compute these intervals in R without implementing the formula’s yourself; The “classic” way to compute these intervals to use the <code>predict()</code> function (which is included with base R). But, since our ultimate goal will be <em>visualizing</em> these intervals around our regression line, using the <code>augment()</code> function from the <code>broom</code> package will be a better choice in the long run.</p>
 <p>As we learned when <a href="01_simple_linear_regression.html#residual-errors">computing residual errors</a> in Chapter 1, the <code>augment()</code> function uses the fitted model object to compute it’s predictions. But by default, the <code>augment()</code> function doesn’t compute any confidence or predictions intervals; To obtain these intervals, we’ll need to include the <code>interval</code> argument. For example, including <code>interval="confidence"</code> will instruct <code>augment()</code> to include the upper and lower boundaries of the 95% confidence interval around the predicted outcome value for each point in the original data set:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(broom) <span class="co"># for the augment() function</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(broom) <span class="co"># for the augment() function</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># for the select() function</span></span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>price_mileage_model <span class="ot">&lt;-</span> <span class="fu">lm</span>(Price <span class="sc">~</span> Mileage, <span class="at">data =</span> AccordPrice)</span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="fu">augment</span>(price_mileage_model, <span class="at">interval=</span><span class="st">"confidence"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="fu">augment</span>(price_mileage_model, <span class="at">interval=</span><span class="st">"confidence"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
 {"columns":[{"label":["Price"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["Mileage"],"name":[2],"type":["dbl"],"align":["right"]},{"label":[".fitted"],"name":[3],"type":["dbl"],"align":["right"]},{"label":[".lower"],"name":[4],"type":["dbl"],"align":["right"]},{"label":[".upper"],"name":[5],"type":["dbl"],"align":["right"]},{"label":[".resid"],"name":[6],"type":["dbl"],"align":["right"]},{"label":[".hat"],"name":[7],"type":["dbl"],"align":["right"]},{"label":[".sigma"],"name":[8],"type":["dbl"],"align":["right"]},{"label":[".cooksd"],"name":[9],"type":["dbl"],"align":["right"]},{"label":[".std.resid"],"name":[10],"type":["dbl"],"align":["right"]}],"data":[{"1":"12.0","2":"74.9","3":"11.835698","4":"10.5406346","5":"13.130761","6":"0.1643021","7":"0.04199792","8":"3.141485","9":"6.489773e-05","10":"0.05441255"},{"1":"17.9","2":"53.0","3":"14.459580","4":"13.3049752","5":"15.614184","6":"3.4404204","7":"0.03338199","8":"3.068622","9":"2.221641e-02","10":"1.13428779"},{"1":"15.7","2":"79.1","3":"11.332488","4":"9.9780284","5":"12.686947","6":"4.3675123","7":"0.04593859","8":"3.021501","9":"5.057567e-02","10":"1.44938964"},{"1":"12.5","2":"50.1","3":"14.807034","4":"13.6462140","5":"15.967854","6":"-2.3070342","7":"0.03374238","8":"3.109013","9":"1.010523e-02","10":"-0.76075840"},{"1":"9.5","2":"62.0","3":"13.381272","4":"12.2075056","5":"14.555038","6":"-3.8812720","7":"0.03449921","8":"3.048295","9":"2.928872e-02","10":"-1.28037430"},{"1":"21.5","2":"4.8","3":"20.234515","4":"18.3926302","5":"22.076401","6":"1.2654845","7":"0.08495148","8":"3.131318","9":"8.535810e-03","10":"0.42881893"},{"1":"3.5","2":"89.4","3":"10.098425","4":"8.5670862","5":"11.629763","6":"-6.5984246","7":"0.05872029","8":"2.856013","9":"1.515932e-01","10":"-2.20455072"},{"1":"22.8","2":"20.8","3":"18.317524","4":"16.8077487","5":"19.827300","6":"4.4824757","7":"0.05707824","8":"3.013429","9":"6.776470e-02","10":"1.49630214"},{"1":"26.8","2":"4.8","3":"20.234515","4":"18.3926302","5":"22.076401","6":"6.5654845","7":"0.08495148","8":"2.850483","9":"2.297548e-01","10":"2.22476376"},{"1":"13.6","2":"48.3","3":"15.022696","4":"13.8550102","5":"16.190381","6":"-1.4226957","7":"0.03414268","8":"3.129274","9":"3.891742e-03","10":"-0.46923967"},{"1":"19.4","2":"46.5","3":"15.238357","4":"14.0615491","5":"16.415165","6":"4.1616428","7":"0.03467825","8":"3.034052","9":"3.386031e-02","10":"1.37299176"},{"1":"19.5","2":"3.0","3":"20.450177","4":"18.5674989","5":"22.332855","6":"-0.9501770","7":"0.08875605","8":"3.135806","9":"5.069744e-03","10":"-0.32264606"},{"1":"9.0","2":"64.1","3":"13.129667","4":"11.9432563","5":"14.316078","6":"-4.1296669","7":"0.03524649","8":"3.035665","9":"3.392826e-02","10":"-1.36284362"},{"1":"17.4","2":"8.3","3":"19.815174","4":"18.0509246","5":"21.579423","6":"-2.4151737","7":"0.07794093","8":"3.104138","9":"2.809268e-02","10":"-0.81528261"},{"1":"17.8","2":"27.1","3":"17.562709","4":"16.1633343","5":"18.962084","6":"0.2372910","7":"0.04903587","8":"3.141302","9":"1.603970e-04","10":"0.07887481"},{"1":"17.5","2":"20.3","3":"18.377430","4":"16.8583034","5":"19.896557","6":"-0.8774303","7":"0.05778750","8":"3.136831","9":"2.632751e-03","10":"-0.29300658"},{"1":"13.5","2":"68.4","3":"12.614476","4":"11.3931574","5":"13.835794","6":"0.8855244","7":"0.03735111","8":"3.136846","9":"1.660417e-03","10":"0.29255382"},{"1":"7.0","2":"86.9","3":"10.397955","4":"8.9130811","5":"11.882828","6":"-3.3979545","7":"0.05521088","8":"3.068770","9":"3.751789e-02","10":"-1.13315495"},{"1":"11.6","2":"64.5","3":"13.081742","4":"11.8925878","5":"14.270897","6":"-1.4817422","7":"0.03540970","8":"3.128205","9":"4.389652e-03","10":"-0.48903549"},{"1":"7.9","2":"150.5","3":"2.777915","4":"-0.2237042","5":"5.779533","6":"5.1220854","7":"0.22560924","8":"2.935164","9":"5.185356e-01","10":"1.88671332"},{"1":"11.7","2":"65.2","3":"12.997874","4":"11.8036643","5":"14.192083","6":"-1.2978738","7":"0.03571140","8":"3.131337","9":"3.398647e-03","10":"-0.42841842"},{"1":"15.6","2":"56.1","3":"14.088163","4":"12.9335060","5":"15.242819","6":"1.5118375","7":"0.03338501","8":"3.127682","9":"4.290451e-03","10":"0.49844532"},{"1":"5.0","2":"139.4","3":"4.107827","4":"1.3992721","5":"6.816382","6":"0.8921728","7":"0.18370507","8":"3.135898","9":"1.152851e-02","10":"0.32008447"},{"1":"21.0","2":"13.9","3":"19.144227","4":"17.4988968","5":"20.789557","6":"1.8557732","7":"0.06778784","8":"3.119799","9":"1.411304e-02","10":"0.62302677"},{"1":"15.6","2":"18.6","3":"18.581111","4":"17.0296059","5":"20.132615","6":"-2.9811106","7":"0.06027705","8":"3.085403","9":"3.186815e-02","10":"-0.99682141"},{"1":"17.0","2":"15.7","3":"18.928565","4":"17.3198742","5":"20.537256","6":"-1.9285653","7":"0.06480240","8":"3.118120","9":"1.447776e-02","10":"-0.64643049"},{"1":"16.0","2":"38.5","3":"16.196853","4":"14.9537552","5":"17.439950","6":"-0.1968528","7":"0.03869513","8":"3.141413","9":"8.524437e-05","10":"-0.06508041"},{"1":"17.6","2":"19.8","3":"18.437336","4":"16.9087789","5":"19.965894","6":"-0.8373363","7":"0.05850720","8":"3.137258","9":"2.431216e-03","10":"-0.27972455"},{"1":"6.9","2":"119.3","3":"6.516047","4":"4.3186011","5":"8.713494","6":"0.3839526","7":"0.12091560","8":"3.140662","9":"1.211783e-03","10":"0.13273991"},{"1":"5.5","2":"122.5","3":"6.132649","4":"3.8560528","5":"8.409246","6":"-0.6326491","7":"0.12978302","8":"3.138939","9":"3.603604e-03","10":"-0.21983069"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
@@ -584,24 +619,22 @@ sample estimates:
 </div>
 <p>The upper bound of the 95% confidence interval is in the <code>.upper</code> column, and the lower bound of the interval is in the <code>.lower</code> column. To obtain, say, a 99% confidence interval, we simply specify the confidence level as a proportion using the <code>conf.level</code> argument:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">augment</span>(price_mileage_model, <span class="at">interval=</span><span class="st">"confidence"</span>, <span class="at">conf.level=</span>.<span class="dv">99</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">augment</span>(price_mileage_model, <span class="at">interval=</span><span class="st">"confidence"</span>, <span class="at">conf.level=</span>.<span class="dv">99</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
-{"columns":[{"label":["Price"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["Mileage"],"name":[2],"type":["dbl"],"align":["right"]},{"label":[".fitted"],"name":[3],"type":["dbl"],"align":["right"]},{"label":[".lower"],"name":[4],"type":["dbl"],"align":["right"]},{"label":[".upper"],"name":[5],"type":["dbl"],"align":["right"]},{"label":[".resid"],"name":[6],"type":["dbl"],"align":["right"]},{"label":[".hat"],"name":[7],"type":["dbl"],"align":["right"]},{"label":[".sigma"],"name":[8],"type":["dbl"],"align":["right"]},{"label":[".cooksd"],"name":[9],"type":["dbl"],"align":["right"]},{"label":[".std.resid"],"name":[10],"type":["dbl"],"align":["right"]}],"data":[{"1":"12.0","2":"74.9","3":"11.835698","4":"10.5406346","5":"13.130761","6":"0.1643021","7":"0.04199792","8":"3.141485","9":"6.489773e-05","10":"0.05441255"},{"1":"17.9","2":"53.0","3":"14.459580","4":"13.3049752","5":"15.614184","6":"3.4404204","7":"0.03338199","8":"3.068622","9":"2.221641e-02","10":"1.13428779"},{"1":"15.7","2":"79.1","3":"11.332488","4":"9.9780284","5":"12.686947","6":"4.3675123","7":"0.04593859","8":"3.021501","9":"5.057567e-02","10":"1.44938964"},{"1":"12.5","2":"50.1","3":"14.807034","4":"13.6462140","5":"15.967854","6":"-2.3070342","7":"0.03374238","8":"3.109013","9":"1.010523e-02","10":"-0.76075840"},{"1":"9.5","2":"62.0","3":"13.381272","4":"12.2075056","5":"14.555038","6":"-3.8812720","7":"0.03449921","8":"3.048295","9":"2.928872e-02","10":"-1.28037430"},{"1":"21.5","2":"4.8","3":"20.234515","4":"18.3926302","5":"22.076401","6":"1.2654845","7":"0.08495148","8":"3.131318","9":"8.535810e-03","10":"0.42881893"},{"1":"3.5","2":"89.4","3":"10.098425","4":"8.5670862","5":"11.629763","6":"-6.5984246","7":"0.05872029","8":"2.856013","9":"1.515932e-01","10":"-2.20455072"},{"1":"22.8","2":"20.8","3":"18.317524","4":"16.8077487","5":"19.827300","6":"4.4824757","7":"0.05707824","8":"3.013429","9":"6.776470e-02","10":"1.49630214"},{"1":"26.8","2":"4.8","3":"20.234515","4":"18.3926302","5":"22.076401","6":"6.5654845","7":"0.08495148","8":"2.850483","9":"2.297548e-01","10":"2.22476376"},{"1":"13.6","2":"48.3","3":"15.022696","4":"13.8550102","5":"16.190381","6":"-1.4226957","7":"0.03414268","8":"3.129274","9":"3.891742e-03","10":"-0.46923967"},{"1":"19.4","2":"46.5","3":"15.238357","4":"14.0615491","5":"16.415165","6":"4.1616428","7":"0.03467825","8":"3.034052","9":"3.386031e-02","10":"1.37299176"},{"1":"19.5","2":"3.0","3":"20.450177","4":"18.5674989","5":"22.332855","6":"-0.9501770","7":"0.08875605","8":"3.135806","9":"5.069744e-03","10":"-0.32264606"},{"1":"9.0","2":"64.1","3":"13.129667","4":"11.9432563","5":"14.316078","6":"-4.1296669","7":"0.03524649","8":"3.035665","9":"3.392826e-02","10":"-1.36284362"},{"1":"17.4","2":"8.3","3":"19.815174","4":"18.0509246","5":"21.579423","6":"-2.4151737","7":"0.07794093","8":"3.104138","9":"2.809268e-02","10":"-0.81528261"},{"1":"17.8","2":"27.1","3":"17.562709","4":"16.1633343","5":"18.962084","6":"0.2372910","7":"0.04903587","8":"3.141302","9":"1.603970e-04","10":"0.07887481"},{"1":"17.5","2":"20.3","3":"18.377430","4":"16.8583034","5":"19.896557","6":"-0.8774303","7":"0.05778750","8":"3.136831","9":"2.632751e-03","10":"-0.29300658"},{"1":"13.5","2":"68.4","3":"12.614476","4":"11.3931574","5":"13.835794","6":"0.8855244","7":"0.03735111","8":"3.136846","9":"1.660417e-03","10":"0.29255382"},{"1":"7.0","2":"86.9","3":"10.397955","4":"8.9130811","5":"11.882828","6":"-3.3979545","7":"0.05521088","8":"3.068770","9":"3.751789e-02","10":"-1.13315495"},{"1":"11.6","2":"64.5","3":"13.081742","4":"11.8925878","5":"14.270897","6":"-1.4817422","7":"0.03540970","8":"3.128205","9":"4.389652e-03","10":"-0.48903549"},{"1":"7.9","2":"150.5","3":"2.777915","4":"-0.2237042","5":"5.779533","6":"5.1220854","7":"0.22560924","8":"2.935164","9":"5.185356e-01","10":"1.88671332"},{"1":"11.7","2":"65.2","3":"12.997874","4":"11.8036643","5":"14.192083","6":"-1.2978738","7":"0.03571140","8":"3.131337","9":"3.398647e-03","10":"-0.42841842"},{"1":"15.6","2":"56.1","3":"14.088163","4":"12.9335060","5":"15.242819","6":"1.5118375","7":"0.03338501","8":"3.127682","9":"4.290451e-03","10":"0.49844532"},{"1":"5.0","2":"139.4","3":"4.107827","4":"1.3992721","5":"6.816382","6":"0.8921728","7":"0.18370507","8":"3.135898","9":"1.152851e-02","10":"0.32008447"},{"1":"21.0","2":"13.9","3":"19.144227","4":"17.4988968","5":"20.789557","6":"1.8557732","7":"0.06778784","8":"3.119799","9":"1.411304e-02","10":"0.62302677"},{"1":"15.6","2":"18.6","3":"18.581111","4":"17.0296059","5":"20.132615","6":"-2.9811106","7":"0.06027705","8":"3.085403","9":"3.186815e-02","10":"-0.99682141"},{"1":"17.0","2":"15.7","3":"18.928565","4":"17.3198742","5":"20.537256","6":"-1.9285653","7":"0.06480240","8":"3.118120","9":"1.447776e-02","10":"-0.64643049"},{"1":"16.0","2":"38.5","3":"16.196853","4":"14.9537552","5":"17.439950","6":"-0.1968528","7":"0.03869513","8":"3.141413","9":"8.524437e-05","10":"-0.06508041"},{"1":"17.6","2":"19.8","3":"18.437336","4":"16.9087789","5":"19.965894","6":"-0.8373363","7":"0.05850720","8":"3.137258","9":"2.431216e-03","10":"-0.27972455"},{"1":"6.9","2":"119.3","3":"6.516047","4":"4.3186011","5":"8.713494","6":"0.3839526","7":"0.12091560","8":"3.140662","9":"1.211783e-03","10":"0.13273991"},{"1":"5.5","2":"122.5","3":"6.132649","4":"3.8560528","5":"8.409246","6":"-0.6326491","7":"0.12978302","8":"3.138939","9":"3.603604e-03","10":"-0.21983069"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":["Price"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["Mileage"],"name":[2],"type":["dbl"],"align":["right"]},{"label":[".fitted"],"name":[3],"type":["dbl"],"align":["right"]},{"label":[".lower"],"name":[4],"type":["dbl"],"align":["right"]},{"label":[".upper"],"name":[5],"type":["dbl"],"align":["right"]},{"label":[".resid"],"name":[6],"type":["dbl"],"align":["right"]},{"label":[".hat"],"name":[7],"type":["dbl"],"align":["right"]},{"label":[".sigma"],"name":[8],"type":["dbl"],"align":["right"]},{"label":[".cooksd"],"name":[9],"type":["dbl"],"align":["right"]},{"label":[".std.resid"],"name":[10],"type":["dbl"],"align":["right"]}],"data":[{"1":"12.0","2":"74.9","3":"11.835698","4":"10.0886820","5":"13.582714","6":"0.1643021","7":"0.04199792","8":"3.141485","9":"6.489773e-05","10":"0.05441255"},{"1":"17.9","2":"53.0","3":"14.459580","4":"12.9020402","5":"16.017119","6":"3.4404204","7":"0.03338199","8":"3.068622","9":"2.221641e-02","10":"1.13428779"},{"1":"15.7","2":"79.1","3":"11.332488","4":"9.5053478","5":"13.159628","6":"4.3675123","7":"0.04593859","8":"3.021501","9":"5.057567e-02","10":"1.44938964"},{"1":"12.5","2":"50.1","3":"14.807034","4":"13.2411097","5":"16.372959","6":"-2.3070342","7":"0.03374238","8":"3.109013","9":"1.010523e-02","10":"-0.76075840"},{"1":"9.5","2":"62.0","3":"13.381272","4":"11.7978834","5":"14.964661","6":"-3.8812720","7":"0.03449921","8":"3.048295","9":"2.928872e-02","10":"-1.28037430"},{"1":"21.5","2":"4.8","3":"20.234515","4":"17.7498472","5":"22.719184","6":"1.2654845","7":"0.08495148","8":"3.131318","9":"8.535810e-03","10":"0.42881893"},{"1":"3.5","2":"89.4","3":"10.098425","4":"8.0326780","5":"12.164171","6":"-6.5984246","7":"0.05872029","8":"2.856013","9":"1.515932e-01","10":"-2.20455072"},{"1":"22.8","2":"20.8","3":"18.317524","4":"16.2808656","5":"20.354183","6":"4.4824757","7":"0.05707824","8":"3.013429","9":"6.776470e-02","10":"1.49630214"},{"1":"26.8","2":"4.8","3":"20.234515","4":"17.7498472","5":"22.719184","6":"6.5654845","7":"0.08495148","8":"2.850483","9":"2.297548e-01","10":"2.22476376"},{"1":"13.6","2":"48.3","3":"15.022696","4":"13.4475100","5":"16.597881","6":"-1.4226957","7":"0.03414268","8":"3.129274","9":"3.891742e-03","10":"-0.46923967"},{"1":"19.4","2":"46.5","3":"15.238357","4":"13.6508653","5":"16.825849","6":"4.1616428","7":"0.03467825","8":"3.034052","9":"3.386031e-02","10":"1.37299176"},{"1":"19.5","2":"3.0","3":"20.450177","4":"17.9104798","5":"22.989874","6":"-0.9501770","7":"0.08875605","8":"3.135806","9":"5.069744e-03","10":"-0.32264606"},{"1":"9.0","2":"64.1","3":"13.129667","4":"11.5292215","5":"14.730112","6":"-4.1296669","7":"0.03524649","8":"3.035665","9":"3.392826e-02","10":"-1.36284362"},{"1":"17.4","2":"8.3","3":"19.815174","4":"17.4352351","5":"22.195112","6":"-2.4151737","7":"0.07794093","8":"3.104138","9":"2.809268e-02","10":"-0.81528261"},{"1":"17.8","2":"27.1","3":"17.562709","4":"15.6749790","5":"19.450439","6":"0.2372910","7":"0.04903587","8":"3.141302","9":"1.603970e-04","10":"0.07887481"},{"1":"17.5","2":"20.3","3":"18.377430","4":"16.3281568","5":"20.426704","6":"-0.8774303","7":"0.05778750","8":"3.136831","9":"2.632751e-03","10":"-0.29300658"},{"1":"13.5","2":"68.4","3":"12.614476","4":"10.9669404","5":"14.262011","6":"0.8855244","7":"0.03735111","8":"3.136846","9":"1.660417e-03","10":"0.29255382"},{"1":"7.0","2":"86.9","3":"10.397955","4":"8.3948885","5":"12.401021","6":"-3.3979545","7":"0.05521088","8":"3.068770","9":"3.751789e-02","10":"-1.13315495"},{"1":"11.6","2":"64.5","3":"13.081742","4":"11.4775954","5":"14.685889","6":"-1.4817422","7":"0.03540970","8":"3.128205","9":"4.389652e-03","10":"-0.48903549"},{"1":"7.9","2":"150.5","3":"2.777915","4":"-1.2712124","5":"6.827042","6":"5.1220854","7":"0.22560924","8":"2.935164","9":"5.185356e-01","10":"1.88671332"},{"1":"11.7","2":"65.2","3":"12.997874","4":"11.3869078","5":"14.608840","6":"-1.2978738","7":"0.03571140","8":"3.131337","9":"3.398647e-03","10":"-0.42841842"},{"1":"15.6","2":"56.1","3":"14.088163","4":"12.5305527","5":"15.645772","6":"1.5118375","7":"0.03338501","8":"3.127682","9":"4.290451e-03","10":"0.49844532"},{"1":"5.0","2":"139.4","3":"4.107827","4":"0.4540377","5":"7.761617","6":"0.8921728","7":"0.18370507","8":"3.135898","9":"1.152851e-02","10":"0.32008447"},{"1":"21.0","2":"13.9","3":"19.144227","4":"16.9247078","5":"21.363746","6":"1.8557732","7":"0.06778784","8":"3.119799","9":"1.411304e-02","10":"0.62302677"},{"1":"15.6","2":"18.6","3":"18.581111","4":"16.4881601","5":"20.674061","6":"-2.9811106","7":"0.06027705","8":"3.085403","9":"3.186815e-02","10":"-0.99682141"},{"1":"17.0","2":"15.7","3":"18.928565","4":"16.7584714","5":"21.098659","6":"-1.9285653","7":"0.06480240","8":"3.118120","9":"1.447776e-02","10":"-0.64643049"},{"1":"16.0","2":"38.5","3":"16.196853","4":"14.5199377","5":"17.873768","6":"-0.1968528","7":"0.03869513","8":"3.141413","9":"8.524437e-05","10":"-0.06508041"},{"1":"17.6","2":"19.8","3":"18.437336","4":"16.3753413","5":"20.499331","6":"-0.8373363","7":"0.05850720","8":"3.137258","9":"2.431216e-03","10":"-0.27972455"},{"1":"6.9","2":"119.3","3":"6.516047","4":"3.5517339","5":"9.480361","6":"0.3839526","7":"0.12091560","8":"3.140662","9":"1.211783e-03","10":"0.13273991"},{"1":"5.5","2":"122.5","3":"6.132649","4":"3.0615637","5":"9.203735","6":"-0.6326491","7":"0.12978302","8":"3.138939","9":"3.603604e-03","10":"-0.21983069"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 </div>
 </div>
 <p>To obtain a prediction interval instead of a confidence interval, simply change the <code>interval</code> argument to <code>"prediction"</code> instead of <code>"confidence"</code></p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">augment</span>(price_mileage_model, <span class="at">interval=</span><span class="st">"prediction"</span>, <span class="at">conf.level=</span>.<span class="dv">99</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">augment</span>(price_mileage_model, <span class="at">interval=</span><span class="st">"prediction"</span>, <span class="at">conf.level=</span>.<span class="dv">99</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
-{"columns":[{"label":["Price"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["Mileage"],"name":[2],"type":["dbl"],"align":["right"]},{"label":[".fitted"],"name":[3],"type":["dbl"],"align":["right"]},{"label":[".lower"],"name":[4],"type":["dbl"],"align":["right"]},{"label":[".upper"],"name":[5],"type":["dbl"],"align":["right"]},{"label":[".resid"],"name":[6],"type":["dbl"],"align":["right"]},{"label":[".hat"],"name":[7],"type":["dbl"],"align":["right"]},{"label":[".sigma"],"name":[8],"type":["dbl"],"align":["right"]},{"label":[".cooksd"],"name":[9],"type":["dbl"],"align":["right"]},{"label":[".std.resid"],"name":[10],"type":["dbl"],"align":["right"]}],"data":[{"1":"12.0","2":"74.9","3":"11.835698","4":"5.3849432","5":"18.286453","6":"0.1643021","7":"0.04199792","8":"3.141485","9":"6.489773e-05","10":"0.05441255"},{"1":"17.9","2":"53.0","3":"14.459580","4":"8.0355498","5":"20.883609","6":"3.4404204","7":"0.03338199","8":"3.068622","9":"2.221641e-02","10":"1.13428779"},{"1":"15.7","2":"79.1","3":"11.332488","4":"4.8695467","5":"17.795429","6":"4.3675123","7":"0.04593859","8":"3.021501","9":"5.057567e-02","10":"1.44938964"},{"1":"12.5","2":"50.1","3":"14.807034","4":"8.3818844","5":"21.232184","6":"-2.3070342","7":"0.03374238","8":"3.109013","9":"1.010523e-02","10":"-0.76075840"},{"1":"9.5","2":"62.0","3":"13.381272","4":"6.9537706","5":"19.808773","6":"-3.8812720","7":"0.03449921","8":"3.048295","9":"2.928872e-02","10":"-1.28037430"},{"1":"21.5","2":"4.8","3":"20.234515","4":"13.6521460","5":"26.816885","6":"1.2654845","7":"0.08495148","8":"3.131318","9":"8.535810e-03","10":"0.42881893"},{"1":"3.5","2":"89.4","3":"10.098425","4":"3.5961139","5":"16.600735","6":"-6.5984246","7":"0.05872029","8":"2.856013","9":"1.515932e-01","10":"-2.20455072"},{"1":"22.8","2":"20.8","3":"18.317524","4":"11.8202580","5":"24.814791","6":"4.4824757","7":"0.05707824","8":"3.013429","9":"6.776470e-02","10":"1.49630214"},{"1":"26.8","2":"4.8","3":"20.234515","4":"13.6521460","5":"26.816885","6":"6.5654845","7":"0.08495148","8":"2.850483","9":"2.297548e-01","10":"2.22476376"},{"1":"13.6","2":"48.3","3":"15.022696","4":"8.5963020","5":"21.449089","6":"-1.4226957","7":"0.03414268","8":"3.129274","9":"3.891742e-03","10":"-0.46923967"},{"1":"19.4","2":"46.5","3":"15.238357","4":"8.8102997","5":"21.666415","6":"4.1616428","7":"0.03467825","8":"3.034052","9":"3.386031e-02","10":"1.37299176"},{"1":"19.5","2":"3.0","3":"20.450177","4":"13.8562765","5":"27.044078","6":"-0.9501770","7":"0.08875605","8":"3.135806","9":"5.069744e-03","10":"-0.32264606"},{"1":"9.0","2":"64.1","3":"13.129667","4":"6.6998445","5":"19.559489","6":"-4.1296669","7":"0.03524649","8":"3.035665","9":"3.392826e-02","10":"-1.36284362"},{"1":"17.4","2":"8.3","3":"19.815174","4":"13.2541050","5":"26.376242","6":"-2.4151737","7":"0.07794093","8":"3.104138","9":"2.809268e-02","10":"-0.81528261"},{"1":"17.8","2":"27.1","3":"17.562709","4":"11.0902059","5":"24.035212","6":"0.2372910","7":"0.04903587","8":"3.141302","9":"1.603970e-04","10":"0.07887481"},{"1":"17.5","2":"20.3","3":"18.377430","4":"11.8779847","5":"24.876876","6":"-0.8774303","7":"0.05778750","8":"3.136831","9":"2.632751e-03","10":"-0.29300658"},{"1":"13.5","2":"68.4","3":"12.614476","4":"6.1781206","5":"19.050831","6":"0.8855244","7":"0.03735111","8":"3.136846","9":"1.660417e-03","10":"0.29255382"},{"1":"7.0","2":"86.9","3":"10.397955","4":"3.9064296","5":"16.889479","6":"-3.3979545","7":"0.05521088","8":"3.068770","9":"3.751789e-02","10":"-1.13315495"},{"1":"11.6","2":"64.5","3":"13.081742","4":"6.6514129","5":"19.512071","6":"-1.4817422","7":"0.03540970","8":"3.128205","9":"4.389652e-03","10":"-0.48903549"},{"1":"7.9","2":"150.5","3":"2.777915","4":"-4.2181388","5":"9.773968","6":"5.1220854","7":"0.22560924","8":"2.935164","9":"5.185356e-01","10":"1.88671332"},{"1":"11.7","2":"65.2","3":"12.997874","4":"6.5666077","5":"19.429140","6":"-1.2978738","7":"0.03571140","8":"3.131337","9":"3.398647e-03","10":"-0.42841842"},{"1":"15.6","2":"56.1","3":"14.088163","4":"7.6641234","5":"20.512202","6":"1.5118375","7":"0.03338501","8":"3.127682","9":"4.290451e-03","10":"0.49844532"},{"1":"5.0","2":"139.4","3":"4.107827","4":"-2.7675868","5":"10.983241","6":"0.8921728","7":"0.18370507","8":"3.135898","9":"1.152851e-02","10":"0.32008447"},{"1":"21.0","2":"13.9","3":"19.144227","4":"12.6141305","5":"25.674323","6":"1.8557732","7":"0.06778784","8":"3.119799","9":"1.411304e-02","10":"0.62302677"},{"1":"15.6","2":"18.6","3":"18.581111","4":"12.0740211","5":"25.088200","6":"-2.9811106","7":"0.06027705","8":"3.085403","9":"3.186815e-02","10":"-0.99682141"},{"1":"17.0","2":"15.7","3":"18.928565","4":"12.4076041","5":"25.449526","6":"-1.9285653","7":"0.06480240","8":"3.118120","9":"1.447776e-02","10":"-0.64643049"},{"1":"16.0","2":"38.5","3":"16.196853","4":"9.7563297","5":"22.637376","6":"-0.1968528","7":"0.03869513","8":"3.141413","9":"8.524437e-05","10":"-0.06508041"},{"1":"17.6","2":"19.8","3":"18.437336","4":"11.9356800","5":"24.938993","6":"-0.8373363","7":"0.05850720","8":"3.137258","9":"2.431216e-03","10":"-0.27972455"},{"1":"6.9","2":"119.3","3":"6.516047","4":"-0.1745294","5":"13.206624","6":"0.3839526","7":"0.12091560","8":"3.140662","9":"1.211783e-03","10":"0.13273991"},{"1":"5.5","2":"122.5","3":"6.132649","4":"-0.5843396","5":"12.849638","6":"-0.6326491","7":"0.12978302","8":"3.138939","9":"3.603604e-03","10":"-0.21983069"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+{"columns":[{"label":["Price"],"name":[1],"type":["dbl"],"align":["right"]},{"label":["Mileage"],"name":[2],"type":["dbl"],"align":["right"]},{"label":[".fitted"],"name":[3],"type":["dbl"],"align":["right"]},{"label":[".lower"],"name":[4],"type":["dbl"],"align":["right"]},{"label":[".upper"],"name":[5],"type":["dbl"],"align":["right"]},{"label":[".resid"],"name":[6],"type":["dbl"],"align":["right"]},{"label":[".hat"],"name":[7],"type":["dbl"],"align":["right"]},{"label":[".sigma"],"name":[8],"type":["dbl"],"align":["right"]},{"label":[".cooksd"],"name":[9],"type":["dbl"],"align":["right"]},{"label":[".std.resid"],"name":[10],"type":["dbl"],"align":["right"]}],"data":[{"1":"12.0","2":"74.9","3":"11.835698","4":"3.133752","5":"20.53764","6":"0.1643021","7":"0.04199792","8":"3.141485","9":"6.489773e-05","10":"0.05441255"},{"1":"17.9","2":"53.0","3":"14.459580","4":"5.793685","5":"23.12547","6":"3.4404204","7":"0.03338199","8":"3.068622","9":"2.221641e-02","10":"1.13428779"},{"1":"15.7","2":"79.1","3":"11.332488","4":"2.614103","5":"20.05087","6":"4.3675123","7":"0.04593859","8":"3.021501","9":"5.057567e-02","10":"1.44938964"},{"1":"12.5","2":"50.1","3":"14.807034","4":"6.139629","5":"23.47444","6":"-2.3070342","7":"0.03374238","8":"3.109013","9":"1.010523e-02","10":"-0.76075840"},{"1":"9.5","2":"62.0","3":"13.381272","4":"4.710694","5":"22.05185","6":"-3.8812720","7":"0.03449921","8":"3.048295","9":"2.928872e-02","10":"-1.28037430"},{"1":"21.5","2":"4.8","3":"20.234515","4":"11.355024","5":"29.11401","6":"1.2654845","7":"0.08495148","8":"3.131318","9":"8.535810e-03","10":"0.42881893"},{"1":"3.5","2":"89.4","3":"10.098425","4":"1.326931","5":"18.86992","6":"-6.5984246","7":"0.05872029","8":"2.856013","9":"1.515932e-01","10":"-2.20455072"},{"1":"22.8","2":"20.8","3":"18.317524","4":"9.552835","5":"27.08221","6":"4.4824757","7":"0.05707824","8":"3.013429","9":"6.776470e-02","10":"1.49630214"},{"1":"26.8","2":"4.8","3":"20.234515","4":"11.355024","5":"29.11401","6":"6.5654845","7":"0.08495148","8":"2.850483","9":"2.297548e-01","10":"2.22476376"},{"1":"13.6","2":"48.3","3":"15.022696","4":"6.353612","5":"23.69178","6":"-1.4226957","7":"0.03414268","8":"3.129274","9":"3.891742e-03","10":"-0.46923967"},{"1":"19.4","2":"46.5","3":"15.238357","4":"6.567029","5":"23.90969","6":"4.1616428","7":"0.03467825","8":"3.034052","9":"3.386031e-02","10":"1.37299176"},{"1":"19.5","2":"3.0","3":"20.450177","4":"11.555130","5":"29.34522","6":"-0.9501770","7":"0.08875605","8":"3.135806","9":"5.069744e-03","10":"-0.32264606"},{"1":"9.0","2":"64.1","3":"13.129667","4":"4.455958","5":"21.80338","6":"-4.1296669","7":"0.03524649","8":"3.035665","9":"3.392826e-02","10":"-1.36284362"},{"1":"17.4","2":"8.3","3":"19.815174","4":"10.964416","5":"28.66593","6":"-2.4151737","7":"0.07794093","8":"3.104138","9":"2.809268e-02","10":"-0.81528261"},{"1":"17.8","2":"27.1","3":"17.562709","4":"8.831425","5":"26.29399","6":"0.2372910","7":"0.04903587","8":"3.141302","9":"1.603970e-04","10":"0.07887481"},{"1":"17.5","2":"20.3","3":"18.377430","4":"9.609801","5":"27.14506","6":"-0.8774303","7":"0.05778750","8":"3.136831","9":"2.632751e-03","10":"-0.29300658"},{"1":"13.5","2":"68.4","3":"12.614476","4":"3.931955","5":"21.29700","6":"0.8855244","7":"0.03735111","8":"3.136846","9":"1.660417e-03","10":"0.29255382"},{"1":"7.0","2":"86.9","3":"10.397955","4":"1.641010","5":"19.15490","6":"-3.3979545","7":"0.05521088","8":"3.068770","9":"3.751789e-02","10":"-1.13315495"},{"1":"11.6","2":"64.5","3":"13.081742","4":"4.407350","5":"21.75613","6":"-1.4817422","7":"0.03540970","8":"3.128205","9":"4.389652e-03","10":"-0.48903549"},{"1":"7.9","2":"150.5","3":"2.777915","4":"-6.659629","5":"12.21546","6":"5.1220854","7":"0.22560924","8":"2.935164","9":"5.185356e-01","10":"1.88671332"},{"1":"11.7","2":"65.2","3":"12.997874","4":"4.322218","5":"21.67353","6":"-1.2978738","7":"0.03571140","8":"3.131337","9":"3.398647e-03","10":"-0.42841842"},{"1":"15.6","2":"56.1","3":"14.088163","4":"5.422255","5":"22.75407","6":"1.5118375","7":"0.03338501","8":"3.127682","9":"4.290451e-03","10":"0.49844532"},{"1":"5.0","2":"139.4","3":"4.107827","4":"-5.166976","5":"13.38263","6":"0.8921728","7":"0.18370507","8":"3.135898","9":"1.152851e-02","10":"0.32008447"},{"1":"21.0","2":"13.9","3":"19.144227","4":"10.335250","5":"27.95320","6":"1.8557732","7":"0.06778784","8":"3.119799","9":"1.411304e-02","10":"0.62302677"},{"1":"15.6","2":"18.6","3":"18.581111","4":"9.803170","5":"27.35905","6":"-2.9811106","7":"0.06027705","8":"3.085403","9":"3.186815e-02","10":"-0.99682141"},{"1":"17.0","2":"15.7","3":"18.928565","4":"10.131912","5":"27.72522","6":"-1.9285653","7":"0.06480240","8":"3.118120","9":"1.447776e-02","10":"-0.64643049"},{"1":"16.0","2":"38.5","3":"16.196853","4":"7.508709","5":"24.88500","6":"-0.1968528","7":"0.03869513","8":"3.141413","9":"8.524437e-05","10":"-0.06508041"},{"1":"17.6","2":"19.8","3":"18.437336","4":"9.666725","5":"27.20795","6":"-0.8373363","7":"0.05850720","8":"3.137258","9":"2.431216e-03","10":"-0.27972455"},{"1":"6.9","2":"119.3","3":"6.516047","4":"-2.509414","5":"15.54151","6":"0.3839526","7":"0.12091560","8":"3.140662","9":"1.211783e-03","10":"0.13273991"},{"1":"5.5","2":"122.5","3":"6.132649","4":"-2.928442","5":"15.19374","6":"-0.6326491","7":"0.12978302","8":"3.138939","9":"3.603604e-03","10":"-0.21983069"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
 </div>
@@ -610,10 +643,9 @@ sample estimates:
 <h3 data-number="2.4.1" class="anchored" data-anchor-id="computing-intervals-around-new-observations"><span class="header-section-number">2.4.1</span> Computing intervals around new observations</h3>
 <p>The <code>agument()</code> function isn’t limited to generating confidence and prediction intervals based on the Mileage values in the original data set - we can generate intervals for any Mileage values we choose! All we have to do is include a new data frame of Mileage values as the <code>newdata</code> argument to the <code>augment()</code> function:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>new_mileages <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">Mileage =</span> <span class="fu">c</span>(<span class="dv">20</span>, <span class="dv">50</span>, <span class="dv">100</span>))</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">augment</span>(price_mileage_model, <span class="at">newdata =</span> new_mileages, <span class="at">interval =</span> <span class="st">"confidence"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>new_mileages <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">Mileage =</span> <span class="fu">c</span>(<span class="dv">20</span>, <span class="dv">50</span>, <span class="dv">100</span>))</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">augment</span>(price_mileage_model, <span class="at">newdata =</span> new_mileages, <span class="at">interval =</span> <span class="st">"confidence"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-
 <div data-pagedtable="false">
   <script data-pagedtable-source="" type="application/json">
 {"columns":[{"label":["Mileage"],"name":[1],"type":["dbl"],"align":["right"]},{"label":[".fitted"],"name":[2],"type":["dbl"],"align":["right"]},{"label":[".lower"],"name":[3],"type":["dbl"],"align":["right"]},{"label":[".upper"],"name":[4],"type":["dbl"],"align":["right"]}],"data":[{"1":"20","2":"18.413374","3":"16.888598","4":"19.93815"},{"1":"50","2":"14.819015","3":"13.657874","4":"15.98016"},{"1":"100","2":"8.828418","3":"7.080566","4":"10.57627"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
@@ -627,33 +659,37 @@ sample estimates:
 <p>In Chapter 1, we learned how to <a href="01_simple_linear_regression.html#adding-the-regression-line-to-a-scatterplot">visualize the predictions of a regression model</a> using <code>ggplot()</code> and the <code>geom_smooth()</code> function specifically. In that example, we included the argument <code>se = FALSE</code> to suppress the confidence interval band around the regression line, since this interval had not been introduced yet.</p>
 <p>This means that drawing the 95% confidence interval around your model’s predictions is as easy as removing <code>se = FALSE</code> from your code!</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> AccordPrice,</span>
 <span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>       <span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> Mileage, <span class="at">y =</span> Price)</span>
 <span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>       ) <span class="sc">+</span></span>
 <span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
-<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> lm, <span class="at">formula =</span> y<span class="sc">~</span>x)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> lm, <span class="at">formula =</span> y<span class="sc">~</span>x)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<p><img src="02_inference_for_simple_linear_regression_files/figure-html/unnamed-chunk-16-1.png" class="img-fluid" width="672"></p>
+<div>
+<figure class="figure">
+<p><img src="02_inference_for_simple_linear_regression_files/figure-html/unnamed-chunk-16-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
 </div>
 </div>
 <p>However, <code>geom_smooth()</code> doesn’t have to option to draw prediction intervals instead of confidence; so if you want one, you’ll have to plot it “manually”: by computing the boundary values yourself using <code>augment()</code> and drawing those values on the plot using <code>geom_line()</code> or <code>geom_ribbon()</code></p>
 <p>Since we want the boundaries of the prediction interval to appear as a smooth curve across the entire range of the plot, we’ll first need to compute the upper and lower boundaries of the interval across a fine grid of x-axis values. So, we’ll need to create a series of many closely space mileage values, ranging from the minimum and maximum mileage values in the original data, and supply them to the <code>augment()</code> function as the <code>newdata</code> argument.</p>
 <p>Creating this series of closely spaced mileage values is the perfect job for the <code>seq()</code> function! Here, we’ll use it to create a sequence of Mileage values spaced out by .1 miles, starting at 0 and ending at 150:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>new_mileages <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">Mileage =</span> <span class="fu">seq</span>(<span class="at">from =</span> <span class="dv">0</span>, <span class="at">to =</span> <span class="dv">150</span>, <span class="at">by =</span> .<span class="dv">1</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>new_mileages <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">Mileage =</span> <span class="fu">seq</span>(<span class="at">from =</span> <span class="dv">0</span>, <span class="at">to =</span> <span class="dv">150</span>, <span class="at">by =</span> .<span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Then, we’ll give these new Mileage values to the <code>agument()</code> function, and ask for boundaries of the 95% prediction interval around each of these <code>nrow(new_mileages)</code> Mileage values:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>prediction_interval <span class="ot">&lt;-</span> <span class="fu">augment</span>(price_mileage_model,</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>prediction_interval <span class="ot">&lt;-</span> <span class="fu">augment</span>(price_mileage_model,</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>                               <span class="at">newdata =</span> new_mileages,</span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>                               <span class="at">interval =</span> <span class="st">"prediction"</span>, </span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>                               )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>                               )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Now, we’re ready to plot! Here, we demonstrate two ways of adding this interval to the plot. First, we’ll draw the boundaries of this interval as two separate dashed lines:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> AccordPrice,</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> AccordPrice,</span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>       <span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> Mileage, <span class="at">y =</span> Price)</span>
 <span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>       ) <span class="sc">+</span></span>
 <span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
@@ -665,15 +701,19 @@ sample estimates:
 <span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> prediction_interval, </span>
 <span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>            <span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">y =</span> .lower),</span>
 <span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>            <span class="at">color =</span> <span class="st">"red"</span>, <span class="at">linetype =</span> <span class="dv">2</span></span>
-<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>            )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>            )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<p><img src="02_inference_for_simple_linear_regression_files/figure-html/unnamed-chunk-19-1.png" class="img-fluid" width="672"></p>
+<div>
+<figure class="figure">
+<p><img src="02_inference_for_simple_linear_regression_files/figure-html/unnamed-chunk-19-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
 </div>
 </div>
 <p>Note that we had to supply the <code>prediction_interval</code> data frame as a layer-specific data frame for the <code>geom_line()</code> function.</p>
 <p>If you prefer the “filled in” style of interval (like how the confidence interval appears from <code>geom_smooth()</code>), you can use <code>geom_ribbon()</code> to plot the interval:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> AccordPrice,</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> AccordPrice,</span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>       <span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> Mileage, <span class="at">y =</span> Price)</span>
 <span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>       ) <span class="sc">+</span></span>
 <span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
@@ -682,9 +722,13 @@ sample estimates:
 <span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>              <span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">y =</span> .fitted, <span class="at">ymax =</span> .upper, <span class="at">ymin =</span> .lower),</span>
 <span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>              <span class="at">color =</span> <span class="st">"red"</span>, <span class="at">fill =</span> <span class="st">"red"</span>,</span>
 <span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>              <span class="at">alpha =</span> .<span class="dv">05</span>, <span class="at">linetype =</span> <span class="dv">2</span></span>
-<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>              )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>              )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<p><img src="02_inference_for_simple_linear_regression_files/figure-html/unnamed-chunk-20-1.png" class="img-fluid" width="672"></p>
+<div>
+<figure class="figure">
+<p><img src="02_inference_for_simple_linear_regression_files/figure-html/unnamed-chunk-20-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
 </div>
 </div>
 <p>Take note of a few important things about this version of the prediction interval:</p>
@@ -695,7 +739,7 @@ sample estimates:
 </ol>
 
 
-<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list" style="display: none">
 <div id="ref-broom_package" class="csl-entry" role="listitem">
 Robinson, David, Alex Hayes, and Simon Couch. 2022. <em>Broom: Convert Statistical Objects into Tidy Tibbles</em>. <a href="https://CRAN.R-project.org/package=broom">https://CRAN.R-project.org/package=broom</a>.
 </div>
@@ -705,43 +749,58 @@ Robinson, David, Alex Hayes, and Simon Couch. 2022. <em>Broom: Convert Statistic
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
-window.document.addEventListener("DOMContentLoaded", function (event) {
-  const toggleBodyColorMode = (bsSheetEl) => {
-    const mode = bsSheetEl.getAttribute("data-mode");
-    const bodyEl = window.document.querySelector("body");
-    if (mode === "dark") {
-      bodyEl.classList.add("quarto-dark");
-      bodyEl.classList.remove("quarto-light");
-    } else {
-      bodyEl.classList.add("quarto-light");
-      bodyEl.classList.remove("quarto-dark");
-    }
-  }
-  const toggleBodyColorPrimary = () => {
-    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
-    if (bsSheetEl) {
-      toggleBodyColorMode(bsSheetEl);
-    }
-  }
-  toggleBodyColorPrimary();  
-  const icon = "";
-  const anchorJS = new window.AnchorJS();
-  anchorJS.options = {
-    placement: 'right',
-    icon: icon
-  };
-  anchorJS.add('.anchored');
-  const isCodeAnnotation = (el) => {
-    for (const clz of el.classList) {
-      if (clz.startsWith('code-annotation-')) {                     
-        return true;
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
       }
+      return false;
     }
-    return false;
-  }
-  const clipboard = new window.ClipboardJS('.code-copy-button', {
-    text: function(trigger) {
-      const codeEl = trigger.previousElementSibling.cloneNode(true);
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
       for (const childEl of codeEl.children) {
         if (isCodeAnnotation(childEl)) {
           childEl.remove();
@@ -749,207 +808,360 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
       }
       return codeEl.innerText;
     }
-  });
-  clipboard.on('success', function(e) {
-    // button target
-    const button = e.trigger;
-    // don't keep focus
-    button.blur();
-    // flash "checked"
-    button.classList.add('code-copy-button-checked');
-    var currentTitle = button.getAttribute("title");
-    button.setAttribute("title", "Copied!");
-    let tooltip;
-    if (window.bootstrap) {
-      button.setAttribute("data-bs-toggle", "tooltip");
-      button.setAttribute("data-bs-placement", "left");
-      button.setAttribute("data-bs-title", "Copied!");
-      tooltip = new bootstrap.Tooltip(button, 
-        { trigger: "manual", 
-          customClass: "code-copy-button-tooltip",
-          offset: [0, -8]});
-      tooltip.show();    
-    }
-    setTimeout(function() {
-      if (tooltip) {
-        tooltip.hide();
-        button.removeAttribute("data-bs-title");
-        button.removeAttribute("data-bs-toggle");
-        button.removeAttribute("data-bs-placement");
-      }
-      button.setAttribute("title", currentTitle);
-      button.classList.remove('code-copy-button-checked');
-    }, 1000);
-    // clear code selection
-    e.clearSelection();
-  });
-  function tippyHover(el, contentFn) {
-    const config = {
-      allowHTML: true,
-      content: contentFn,
-      maxWidth: 500,
-      delay: 100,
-      arrow: false,
-      appendTo: function(el) {
-          return el.parentElement;
-      },
-      interactive: true,
-      interactiveBorder: 10,
-      theme: 'quarto',
-      placement: 'bottom-start'
-    };
-    window.tippy(el, config); 
-  }
-  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
-  for (var i=0; i<noterefs.length; i++) {
-    const ref = noterefs[i];
-    tippyHover(ref, function() {
-      // use id or data attribute instead here
-      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
-      try { href = new URL(href).hash; } catch {}
-      const id = href.replace(/^#\/?/, "");
-      const note = window.document.getElementById(id);
-      return note.innerHTML;
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
     });
-  }
-      let selectedAnnoteEl;
-      const selectorForAnnotation = ( cell, annotation) => {
-        let cellAttr = 'data-code-cell="' + cell + '"';
-        let lineAttr = 'data-code-annotation="' +  annotation + '"';
-        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
-        return selector;
-      }
-      const selectCodeLines = (annoteEl) => {
-        const doc = window.document;
-        const targetCell = annoteEl.getAttribute("data-target-cell");
-        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
-        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
-        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
-        const lineIds = lines.map((line) => {
-          return targetCell + "-" + line;
-        })
-        let top = null;
-        let height = null;
-        let parent = null;
-        if (lineIds.length > 0) {
-            //compute the position of the single el (top and bottom and make a div)
-            const el = window.document.getElementById(lineIds[0]);
-            top = el.offsetTop;
-            height = el.offsetHeight;
-            parent = el.parentElement.parentElement;
-          if (lineIds.length > 1) {
-            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-            height = bottom - top;
-          }
-          if (top !== null && height !== null && parent !== null) {
-            // cook up a div (if necessary) and position it 
-            let div = window.document.getElementById("code-annotation-line-highlight");
-            if (div === null) {
-              div = window.document.createElement("div");
-              div.setAttribute("id", "code-annotation-line-highlight");
-              div.style.position = 'absolute';
-              parent.appendChild(div);
-            }
-            div.style.top = top - 2 + "px";
-            div.style.height = height + 4 + "px";
-            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-            if (gutterDiv === null) {
-              gutterDiv = window.document.createElement("div");
-              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-              gutterDiv.style.position = 'absolute';
-              const codeCell = window.document.getElementById(targetCell);
-              const gutter = codeCell.querySelector('.code-annotation-gutter');
-              gutter.appendChild(gutterDiv);
-            }
-            gutterDiv.style.top = top - 2 + "px";
-            gutterDiv.style.height = height + 4 + "px";
-          }
-          selectedAnnoteEl = annoteEl;
-        }
-      };
-      const unselectCodeLines = () => {
-        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
-        elementsIds.forEach((elId) => {
-          const div = window.document.getElementById(elId);
-          if (div) {
-            div.remove();
-          }
-        });
-        selectedAnnoteEl = undefined;
-      };
-      // Attach click handler to the DT
-      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
-      for (const annoteDlNode of annoteDls) {
-        annoteDlNode.addEventListener('click', (event) => {
-          const clickedEl = event.target;
-          if (clickedEl !== selectedAnnoteEl) {
-            unselectCodeLines();
-            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
-            if (activeEl) {
-              activeEl.classList.remove('code-annotation-active');
-            }
-            selectCodeLines(clickedEl);
-            clickedEl.classList.add('code-annotation-active');
-          } else {
-            // Unselect the line
-            unselectCodeLines();
-            clickedEl.classList.remove('code-annotation-active');
-          }
-        });
-      }
-  const findCites = (el) => {
-    const parentEl = el.parentElement;
-    if (parentEl) {
-      const cites = parentEl.dataset.cites;
-      if (cites) {
-        return {
-          el,
-          cites: cites.split(' ')
-        };
-      } else {
-        return findCites(el.parentElement)
-      }
-    } else {
-      return undefined;
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
     }
-  };
-  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
-  for (var i=0; i<bibliorefs.length; i++) {
-    const ref = bibliorefs[i];
-    const citeInfo = findCites(ref);
-    if (citeInfo) {
-      tippyHover(citeInfo.el, function() {
-        var popup = window.document.createElement('div');
-        citeInfo.cites.forEach(function(cite) {
-          var citeDiv = window.document.createElement('div');
-          citeDiv.classList.add('hanging-indent');
-          citeDiv.classList.add('csl-entry');
-          var biblioDiv = window.document.getElementById('ref-' + cite);
-          if (biblioDiv) {
-            citeDiv.innerHTML = biblioDiv.innerHTML;
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
           }
-          popup.appendChild(citeDiv);
-        });
-        return popup.innerHTML;
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
       });
     }
-  }
-});
-</script>
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="./01_simple_linear_regression.html" class="pagination-link">
+      <a href="./01_simple_linear_regression.html" class="pagination-link" aria-label="Simple Linear Regression">
         <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Simple Linear Regression</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./03_multiple_regression.html" class="pagination-link">
+      <a href="./03_multiple_regression.html" class="pagination-link" aria-label="Multiple Regression">
         <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Multiple Regression</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>
 </div> <!-- /content -->
+
 
 
 
