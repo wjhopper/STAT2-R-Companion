@@ -316,53 +316,45 @@ Section 1.4 introduces two type of plots that crucial for assessing the validity
 
 There are many ways of generating these plots from a linear model in R, but perhaps the easiest, most full-featured (and prettiest!) method is to use the tools from the [performance](https://easystats.github.io/performance/) package [@performance_package].
 
-The `check_model()` function from the `performance` package can be used to create both fitted vs. residuals plots, and Normal Quantile plots. What's more, it can create different variations of fitted vs. residuals plots that are customized to help you check either the Linearity or the Homogeneity of Variance assumptions.
-
 ::: {.callout-tip}
 When you install the `performance` package, you'll also want to install the `patchwork`, `see` and `qqplotr` packages at the same time. These supplemental packages are technically optional, but they enable the `performance` package to create the visualizations we're interested in.
 
-You can install them all at once by running the command `install.package(c("performance", "see", "patchwork", "qqplotr"))`
+You can install them all at once by running the command `install.packages(c("performance", "see", "patchwork", "qqplotr"))`
 :::
 
-### Checking Linearity with a Fitted vs. Residuals plot
+You can use the the `check_model()` function from the `performance` package to create both the Fitted vs. Residuals plots and the Normal Quantile plots. To create these plots, you'll want to pass 3 arguments to the `check_model()` function
 
-To generate a variant of the Fitted vs. Residuals plot designed to help you assess the Linearity assumption, you'll include the `check="linearity"` argument to the `check_model()` function. The `panel=FALSE` argument instructs the `check_model()` function to devote the entire plot window to this plot (instead of leaving room for other plots checking other model assumptions).
+1. The `x` argument, which represents the fitted regression model you want to assess
+2. The `check` argument, which is a character vector specifying which diagnostic checks you want to perform.
+3. The `panel` argument, which is a logical value specifying whether these plots should be placed in separate figures, or arranged in side by side as sub-figured inside the same plot.
+
+The example below shows how we could create a Fitted vs. Residuals plot and a Normal Quantile plot for the `price ~ mileage` model, and display them separately. This is useful if you want to produce and discuss each plot one at a time, or need to devote a lot of screen are to each plot.
 
 ```{r}
 library(performance)
-library(see)
 
-<<price_mileage_model>>
-linearity_check <- check_model(price_mileage_model,
-                               check = "linearity",
-                               panel = FALSE
-                               )
-plot(linearity_check)
+price_mileage_check <- check_model(
+  x = price_mileage_model,
+  check = c("linearity", "qq"),
+  panel = FALSE
+)
 ```
 
-### Checking Homogeneity of Variance with a Fitted vs. Residuals plot
-
-The only thing that changes for producing a Fitted vs. Residuals plot designed to check for homoskedasticity (a fancy word for "equal variance") is writing `check = "homogeneity"` in the `check_model()` function:
-
 ```{r}
-#| message: false
-variance_check <- check_model(price_mileage_model,
-                              check = "homogeneity",
-                              panel = FALSE
-                              )
-plot(variance_check)
+# Display the fitted vs. residuals plot
+# "NCV" is an abbreviation for non-constant variance
+plot(price_mileage_check)$NCV
 ```
 
-### Checking Normality with a Normal-Quantile plot
+```{r}
+# Display the Normal Quantile plot
+plot(price_mileage_check)$QQ
+```
 
-Producing a Normal-Quantile plot (better known as a QQ plot) is similarly simple - all we need to do is specify `check = "qq` in the call to `check_model`, and plot the object produced.
+If you just want to place the two figures side-by-side, you can omit the `panel = FALSE` argument and skip the step of using the `<-` operator to save the diagnostics to an object:
 
 ```{r}
-normality_check <- check_model(price_mileage_model,
-                               check = "qq",
-                               panel = FALSE
-                               )
-plot(normality_check, data = price_mileage_model)
+check_model(price_mileage_model, check = c("linearity", "qq"))
 ```
 
 ## Transformations/Reexpressions
