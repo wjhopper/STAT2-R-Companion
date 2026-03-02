@@ -139,13 +139,13 @@ The answer likely lies in the fact that visualizing a multiple regression model 
 
 Even though 3 dimensions are more complex than 2, it's still not too hard to lean how to do in R. One of easier ways to construct 3D plots showing the predictions of a multiple with two numeric explanatory variables, along with the data the model was fit to, is with the `regplanely` package (the reason for the "plane" in the name will become clear soon!).
 
-Because the `regplanely` package is an "unofficial" R package (i.e., it's not included in the Comprehensive R Archive Network that you normally install packages from), we'll have to install it a different way. First, install the `devtools` package by running this command in your R console:
+Because the `regplanely` package is an "unofficial" R package (i.e., it's not included in the Comprehensive R Archive Network that you normally install packages from), we'll have to install it a different way. First, install the `remotes` package by running this command in your R console:
 
 
 ```{r}
 #| eval: false
 
-install.packages("devtools")
+install.packages("remotes")
 ```
 
 Next, use the `install_github` function to install the `regplanely` package straight from the location of it's source code archive, [on github](https://github.com/wjhopper/regplanely).
@@ -153,7 +153,7 @@ Next, use the `install_github` function to install the `regplanely` package stra
 ```{r}
 #| eval: false
 
-devtools::install_github("wjhopper/regplanely")
+remotes::install_github("wjhopper/regplanely")
 ```
 
 With the `regplanely` package installed, we can finally put it to use! The `regression_plane()` function takes a fitted regression model object, and uses it to draw the predictions of the regression model as a plane in 3D space.
