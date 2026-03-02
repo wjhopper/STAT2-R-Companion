@@ -336,49 +336,50 @@ First, need a column in the data set that holds an "m" or an "f" in each row, de
 
 ```{r}
 ButterfliesBc <- ButterfliesBc |>
-  mutate(Sex2 = recode(Sex, Male = "m", Female = "f")
-         )
+  mutate(Sex2 = recode(Sex, Male = "m", Female = "f"))
 ```
 
 Then, we'll map this new `Sex2` variable to the `label` aesthetic of the plot, which will enable us to draw each observation on the plot using `geom_text()` (instead of `geom_point()`):
 
 ```{r}
-ggplot(data = ButterfliesBc,
-       mapping = aes(x = Temp, y = Wing, color = Sex, label = Sex2)) +
+ggplot(
+  data = ButterfliesBc,
+  mapping = aes(x = Temp, y = Wing, color = Sex, label = Sex2)
+) +
   geom_text() +
   guides(label = "none", color = "none")
 ```
 
-Figure 3.6 shows the same scatter plot, but with the predictions of the fitted parallel slopes model drawn on top of the observations. If you intuition is that we could easily create the same figure using the geom_smooth() function, your mind in this right place. However, mapping the `color` aesthetic to the `Sex` function means that within the internals of `ggplot()`, the data is grouped into separate sets (a male set and a female set), meaning `geom_smooth()` will fit a regression model to *each sex separately*. Fitting the model separately for each sex removes the constraint that there is one slope coefficient for both groups (fitting two separate models means estimating two slopes, by definition).
+Figure 3.6 shows the same scatter plot, but with the predictions of the fitted parallel slopes model drawn on top of the observations. One method for reproducing Figure 3.6 would be manually computing the predicted Wing lengths for a large number of closely-spaced temperature values (much like we did in Chapter 2, when [constructing the bounds of the 95% prediction interval](02_inference_for_simple_linear_regression.html#intervals-for-predictions)), and adding them to the plot with `geom_line()`. Luckily, there is an easier method: using the `ggeffects` package [@Lüdecke2018].
 
-We could still reproduce Figure 3.6 by *manually* computing the predicted Wing lengths for a large number of closely-spaced temperature values (much like we did in Chapter 2, when [constructing the bounds of the 95% prediction interval](02_inference_for_simple_linear_regression.html#intervals-for-predictions)). But, there is also a slightly easier way: the `geom_parallel_slopes()` function from the [moderndive]() R package [@moderndive_package].
+To recreate Figure 3.6 with the `ggeffects` package (without the cute "m" and "f" for male and female, sadly), we can follow a 3 step process
 
-```{r}
-library(moderndive)
-
-ggplot(data = ButterfliesBc,
-       mapping = aes(x = Temp, y = Wing, color = Sex, label = Sex2)) +
-  geom_text() +
-  guides(label = "none", color = "none") +
-  geom_parallel_slopes(se = FALSE)
-```
-
-Note that `geom_parallel_slopes()` **does not** need a `method = lm` argument: a parallel slopes model is a linear model by definition, so need to specify that with additional arguments!
-
-We could always produce a more "traditional" version of this plot by dropping the `label` aesthetic, swapping `geom_point()` in place of `geom_text()`, and remove the `guides()` function (which suppressed ggplot's automatic legend drawing):
+1.  Fit the parallel slopes model using `lm()`
+2.  Compute its predictions using `predict_response()`
+    - In this step, we'll need to provide a character vector to the `terms` argument to specify which explanatory variables should be used while computing the predictions.
+3.  `plot()` the resulting predictions
 
 ```{r}
-library(moderndive)
+#| message: false
+#| warning: false
+# Step 1
+wing_by_sex_model <- lm(Wing ~ Temp + Sex, data = ButterfliesBc)
 
-ggplot(data = ButterfliesBc,
-       mapping = aes(x = Temp, y = Wing, color = Sex)) +
-  geom_point() +
-  geom_parallel_slopes(se = FALSE)
+# Step 2
+library(ggeffects)
+predict_response(wing_by_sex_model, terms = c("Temp", "Sex")) |>
+  plot(show_data = TRUE) # Step 3
 ```
 
-### Fitting the parallel slopes model {.unnumbered}
+::: {.callout-info}
+The `predict_response()` function may warn you about using character variables in your model, and recommend you convert these variables into factor objects before fitting the model. In general, this warning is a bit overly cautious, and can be safely ignored in nearly all cases.
 
-Fitting the parallel slopes model visualized just above is in the same manner as fitting any other multiple regression model (e.g., The NFL win percentage model from Section 3.2): with the `lm()` function! To fit a regression model that allows the Wing vs. Temp regression line for male and female butteries to differ *only* by their intercept values, simply include `+ Sex` on the right-hand side of your model formula
+Likewise, the `plot()` function may encourage you to "jitter" the points to avoid having overlapping points in the plot. This is a very mild recommendation, and is entirely optional; you should decide based on how sensible the plot appears to you.
+:::
+
+### Asessing the parallel slopes model {.unnumbered}
+
+As we just saw above in Step 1 of plotting, you can fit a parallel slopes model in the same fashion as any other multiple linear regression model: with the `lm()` function! To fit a regression model that allows the Wing vs. Temp regression line for male and female butteries to differ *only* by their intercept values, simply include `+ Sex` on the right-hand side of your model formula
 
 ```{r}
 wing_by_sex_model <- lm(Wing ~ Temp + Sex, data = ButterfliesBc)
