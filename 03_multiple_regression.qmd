@@ -377,7 +377,7 @@ The `predict_response()` function may warn you about using character variables i
 Likewise, the `plot()` function may encourage you to "jitter" the points to avoid having overlapping points in the plot. This is a very mild recommendation, and is entirely optional; you should decide based on how sensible the plot appears to you.
 :::
 
-### Asessing the parallel slopes model {.unnumbered}
+### Fitting the parallel slopes model {.unnumbered}
 
 As we just saw above in Step 1 of plotting, you can fit a parallel slopes model in the same fashion as any other multiple linear regression model: with the `lm()` function! To fit a regression model that allows the Wing vs. Temp regression line for male and female butteries to differ *only* by their intercept values, simply include `+ Sex` on the right-hand side of your model formula
 
