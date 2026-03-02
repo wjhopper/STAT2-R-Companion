@@ -720,7 +720,7 @@ price_size <- lm(Price ~ Beds, data = HousesNY)
 price_size_beds <- lm(Price ~ Size + Beds, data = HousesNY)
 
 all_models <- list(price_beds, price_size, price_size_beds)
-model_formulas <- purrr::map_chr(all_models, ~as.character(.x$terms))
+model_formulas <- purrr::map_chr(all_models, \(x) deparse(x$call$formula))
 names(all_models) <- model_formulas
 
 purrr::map_df(all_models, broom::glance, .id = "model") |>
